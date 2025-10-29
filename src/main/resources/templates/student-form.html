@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Student</title>
+    <style>body{font-family:Arial,sans-serif;padding:1rem}</style>
+</head>
+<body>
+<h2>Add / Edit Student</h2>
+<form th:action="@{/admin/students/save}" th:object="${student}" method="post">
+    <div>
+        <label>Full name</label><br/>
+        <input type="text" th:field="*{fullName}" />
+    </div>
+    <div>
+        <label>Username / Email</label><br/>
+        <input type="text" th:field="*{username}" />
+    </div>
+    <div>
+        <label>Password</label><br/>
+        <input type="password" th:field="*{password}" />
+    </div>
+    <div>
+        <button type="submit">Save</button>
+        <a th:href="@{/admin/students}">Cancel</a>
+    </div>
+</form>
+</body>
+</html>

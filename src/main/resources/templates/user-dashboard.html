@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Fee Payment System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: #2c3e50;
+        }
+        .nav-link {
+            color: rgba(255,255,255,.75);
+        }
+        .nav-link:hover {
+            color: rgba(255,255,255,1);
+        }
+        .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,.1);
+        }
+        .payment-card {
+            transition: transform 0.2s;
+        }
+        .payment-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3 d-flex flex-column" style="height: 100vh;">
+                    <div class="text-center mb-4">
+                        <img th:src="@{/images/student-avatar.png}" 
+                             th:alt="${user.fullName}"
+                             class="rounded-circle mb-3"
+                             style="width: 100px; height: 100px; object-fit: cover;">
+                        <h6 class="text-white" th:text="${'Welcome, ' + user.fullName}">Welcome, Student</h6>
+                        <p class="text-white-50" th:text="${'ID: ' + user.studentId}">ID: STU001</p>
+                    </div>
+                    <ul class="nav flex-column flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/student/dashboard}">
+                                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/payments/my-fees}">
+                                <i class="fas fa-file-invoice-dollar me-2"></i> My Fees
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/payments/history}">
+                                <i class="fas fa-history me-2"></i> Payment History
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/receipts/my-receipts}">
+                                <i class="fas fa-file-alt me-2"></i> My Receipts
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/student/profile}">
+                                <i class="fas fa-user-circle me-2"></i> My Profile
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <!-- Logout -->
+                    <div class="mt-auto pb-3">
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="nav-link text-danger border-0 bg-transparent w-100 text-start">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">My Dashboard</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print Statement
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fee Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-4">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Fees</h5>
+                                <h3 class="card-text" th:text="${'₹' + #numbers.formatDecimal(totalFees, 0, 'COMMA', 2, 'POINT')}">₹0.00</h3>
+                                <p class="mb-0"><small>Academic Year 2025-26</small></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Paid Amount</h5>
+                                <h3 class="card-text" th:text="${'₹' + #numbers.formatDecimal(paidAmount, 0, 'COMMA', 2, 'POINT')}">₹0.00</h3>
+                                <p class="mb-0"><small>Total paid so far</small></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card bg-danger text-white h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Due Amount</h5>
+                                <h3 class="card-text" th:text="${'₹' + #numbers.formatDecimal(dueAmount, 0, 'COMMA', 2, 'POINT')}">₹0.00</h3>
+                                <p class="mb-0"><small>Pending payment</small></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Fees -->
+                <h4 class="mb-3">Pending Fee Payments</h4>
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div th:if="${#lists.isEmpty(pendingFees)}" class="text-center py-3">
+                                    <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                                    <h5>No Pending Fees!</h5>
+                                    <p class="text-muted">You're all caught up with your payments.</p>
+                                </div>
+                                <div th:unless="${#lists.isEmpty(pendingFees)}" class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Fee Type</th>
+                                                <th>Due Date</th>
+                                                <th>Amount</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="fee : ${pendingFees}">
+                                                <td th:text="${fee.feeStructure.name}">Tuition Fee</td>
+                                                <td th:text="${#temporals.format(fee.dueDate, 'dd MMM yyyy')}">01 Nov 2025</td>
+                                                <td th:text="${'₹' + #numbers.formatDecimal(fee.amount, 0, 'COMMA', 2, 'POINT')}">₹5000.00</td>
+                                                <td>
+                                                    <a th:href="@{/payments/form/{id}(id=${fee.feeStructure.id})}" 
+                                                       class="btn btn-primary btn-sm">
+                                                        Pay Now
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Payments -->
+                <h4 class="mb-3">Recent Payments</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Receipt No</th>
+                                        <th>Fee Type</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="payment : ${recentPayments}">
+                                        <td th:text="${#temporals.format(payment.createdAt, 'dd MMM yyyy')}">01 Oct 2025</td>
+                                        <td th:text="${payment.receipt?.receiptNumber}">REC001</td>
+                                        <td th:text="${payment.feeStructure.name}">Tuition Fee</td>
+                                        <td th:text="${'₹' + #numbers.formatDecimal(payment.amountPaid, 0, 'COMMA', 2, 'POINT')}">₹5000.00</td>
+                                        <td>
+                                            <span th:class="${'badge ' + payment.status.badgeClass}" 
+                                                  th:text="${payment.status}">SUCCESS</span>
+                                        </td>
+                                        <td>
+                                            <a th:if="${payment.receipt != null}"
+                                               th:href="@{/receipts/download/{id}(id=${payment.receipt.id})}"
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-download"></i> Receipt
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mt-3">
+                            <a th:href="@{/payments/history}" class="btn btn-link">View All Payments →</a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js for potential future use -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Add active class to current nav item
+        document.querySelectorAll('.nav-link').forEach(link => {
+            if(link.href === window.location.href) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

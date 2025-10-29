@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student List</title>
+    <style>body{font-family:Arial,sans-serif;padding:1rem}</style>
+</head>
+<body>
+<h2>Students</h2>
+<p th:if="${students == null}">No students found.</p>
+<table th:if="${students != null}" border="1" cellpadding="6">
+    <thead>
+    <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="s : ${students}">
+        <td th:text="${s.id}">1</td>
+        <td th:text="${s.fullName}">John Doe</td>
+        <td th:text="${s.username}">john@example.com</td>
+    </tr>
+    </tbody>
+</table>
+<p><a th:href="@{/admin/students/add}">Add New Student</a></p>
+<p><a th:href="@{/admin/dashboard}">Back to Dashboard</a></p>
+</body>
+</html>

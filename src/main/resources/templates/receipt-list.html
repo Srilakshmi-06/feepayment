@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipts</title>
+</head>
+<body>
+<h2>Receipts</h2>
+<table border="1" cellpadding="10">
+    <tr><th>ID</th><th>Date</th><th>Total</th><th>Action</th></tr>
+    <tr th:each="r : ${receipts}">
+        <td th:text="${r.id}"></td>
+        <td th:text="${r.generatedDate}"></td>
+        <td th:text="${r.totalAmount}"></td>
+        <td><a th:href="@{'/receipts/view/' + ${r.id}}">View</a></td>
+    </tr>
+</table>
+<a href="/">Home</a>
+</body>
+</html>
